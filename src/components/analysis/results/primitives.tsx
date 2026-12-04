@@ -33,7 +33,7 @@ export function Chip({ tone, children }: { tone: "green" | "red" | "yellow" | "n
   const styles = {
     green: "text-success border-success/40",
     red: "text-destructive border-destructive/40",
-    yellow: "text-warning-foreground border-warning/50",
+    yellow: "text-warning border-warning/50",
     neutral: "text-muted-foreground border-border",
   }[tone];
   return (

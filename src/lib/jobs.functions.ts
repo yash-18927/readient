@@ -82,7 +82,10 @@ const jobPayload = z.object({
   company: z.string().max(200).default(""),
   rawInput: z.string().max(20000).default(""),
   requirements: jobRequirementsSchema,
-  rubric: jobRubricSchema,
+  rubric: jobRubricSchema.refine(
+    (r) => Object.values(r.pillar_weights).reduce((a, b) => a + b, 0) === 100,
+    { message: "Pillar weights must add up to exactly 100." },
+  ),
   deadline: z.string().nullable().default(null),
 });
 

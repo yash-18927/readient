@@ -71,3 +71,10 @@ export function isJobAcceptingSubmissions(job: {
   if (job.deadline && new Date(job.deadline).getTime() < Date.now()) return false;
   return true;
 }
+
+/** Recruiter pillar weights must total exactly this value. */
+export const PILLAR_WEIGHT_TOTAL = 100;
+
+export function pillarWeightSum(weights: JobRubric["pillar_weights"]): number {
+  return Object.values(weights).reduce((a, b) => a + b, 0);
+}

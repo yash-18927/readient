@@ -413,7 +413,11 @@ export function JobCreator({
 
       <Section index="04" title="Scoring rubric" className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Emphasis per pillar, tailored to this role. Total: {weightTotal}%
+            Emphasis per pillar, tailored to this role. Total:{" "}
+            <span className={weightTotal === 100 ? "text-success" : "text-destructive"}>
+              {weightTotal} / 100
+            </span>
+            {weightTotal !== 100 && " — weights must add up to exactly 100 before publishing."}
           </p>
           <div className="grid gap-4 sm:grid-cols-3">
             {RUBRIC_PILLARS.map((pillar) => (
@@ -424,6 +428,7 @@ export function JobCreator({
                   type="number"
                   min={0}
                   max={100}
+                  step={1}
                   value={draft.rubric.pillar_weights[pillar.key]}
                   onChange={(e) =>
                     setDraft({
@@ -432,7 +437,7 @@ export function JobCreator({
                         ...draft.rubric,
                         pillar_weights: {
                           ...draft.rubric.pillar_weights,
-                          [pillar.key]: Number(e.target.value) || 0,
+                          [pillar.key]: Math.min(100, Math.max(0, Math.round(Number(e.target.value) || 0))),
                         },
                       },
                     })
@@ -476,7 +481,7 @@ export function JobCreator({
           Back to sources
         </Button>
         <Button
-          disabled={publishing || draft.title.trim().length < 2}
+          disabled={publishing || draft.title.trim().length < 2 || weightTotal !== 100}
           onClick={() =>
             onPublish({
               title: draft.title.trim(),

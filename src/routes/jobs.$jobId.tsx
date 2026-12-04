@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Check, Copy } from "lucide-react";
+import { ArrowLeft, Check, Copy, Pencil } from "lucide-react";
+import { JobEditDialog, type JobEditValues } from "@/components/jobs/job-edit-dialog";
 import { Button } from "@/components/ui/button";
 import { DashboardLayout } from "@/components/dashboard-layout";
 
@@ -10,7 +12,7 @@ import { JobAnalytics } from "@/components/jobs/job-analytics";
 import { Leaderboard } from "@/components/jobs/leaderboard";
 import { CandidateReport } from "@/components/jobs/candidate-report";
 import { useProfile, useSession } from "@/lib/auth";
-import { getJobDetail, type SubmissionRecord } from "@/lib/jobs.functions";
+import { getJobDetail, updateJob, type SubmissionRecord } from "@/lib/jobs.functions";
 import { isJobAcceptingSubmissions } from "@/lib/jobs/schema";
 
 export const Route = createFileRoute("/jobs/$jobId")({
@@ -38,6 +40,9 @@ function JobDetailPage() {
 
   const [open, setOpen] = useState<SubmissionRecord | null>(null);
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const queryClient = useQueryClient();
+  const updateFn = useServerFn(updateJob);
 
   const detail = useQuery({
     queryKey: ["job", jobId],
@@ -52,6 +57,20 @@ function JobDetailPage() {
   }, [loading, session, navigate]);
 
   const job = detail.data?.job;
+
+  const save = useMutation({
+    mutationFn: (values: { id: string } & JobEditValues) => updateFn({ data: values }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["job", jobId] });
+      void queryClient.invalidateQueries({ queryKey: ["jobs"] });
+      setEditing(false);
+      toast.success("Job updated");
+    },
+    onError: (error) =>
+      toast.error("Could not save changes", {
+        description: error instanceof Error ? error.message : "Please try again.",
+      }),
+  });
   const submissions = detail.data?.submissions ?? [];
   const accepting = job ? isJobAcceptingSubmissions(job) : false;
 
@@ -83,6 +102,9 @@ function JobDetailPage() {
               >
                 {accepting ? "OPEN" : "CLOSED"}
               </span>
+              <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+                <Pencil className="mr-2 size-4" /> Edit job
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -137,6 +159,15 @@ function JobDetailPage() {
           </>
         )}
       </div>
+      {job && (
+        <JobEditDialog
+          job={job}
+          open={editing}
+          saving={save.isPending}
+          onOpenChange={setEditing}
+          onSave={(values) => save.mutate({ id: job.id, ...values })}
+        />
+      )}
     </DashboardLayout>
   );
 }
