@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { AnalysisResult } from "@/lib/analysis/schema";
 import {
+  DEFAULT_JOB_RUBRIC,
   jobRequirementsSchema,
   jobRubricSchema,
   isJobAcceptingSubmissions,
@@ -103,9 +104,11 @@ export const submitApplication = createServerFn({ method: "POST" })
     const requirements = jobRequirementsSchema.parse(job.structured_requirements ?? {});
 
     // Fetch the recruiter's rubric via the security-definer RPC (server-side
-    // only; the rubric is never returned to the browser).
+    // only; the rubric is never returned to the browser). A job saved without
+    // weights comes back as `{}` or an unusable shape, so fall back to neutral
+    // default scoring instead of failing the applicant's submission.
     const { data: rubricRow } = await supabase.rpc("public_job_rubric", { _slug: data.slug });
-    const rubric = jobRubricSchema.parse(rubricRow ?? { pillar_weights: {} });
+    const rubric = jobRubricSchema.catch(DEFAULT_JOB_RUBRIC).parse(rubricRow);
 
     const links = {
       ...data.links,

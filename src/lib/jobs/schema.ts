@@ -39,6 +39,15 @@ export type JobRequirements = z.infer<typeof jobRequirementsSchema>;
 export type JobRubric = z.infer<typeof jobRubricSchema>;
 export type JobDraft = z.infer<typeof jobDraftSchema>;
 
+/**
+ * Neutral scoring rubric. Used as a fallback when a job row carries no usable
+ * rubric (jobs.rubric is `jsonb NOT NULL DEFAULT '{}'`, so an unset rubric
+ * comes back as an empty object rather than null).
+ */
+export const DEFAULT_JOB_RUBRIC: JobRubric = jobRubricSchema.parse({
+  pillar_weights: {},
+});
+
 export const RUBRIC_PILLARS: { key: keyof JobRubric["pillar_weights"]; label: string }[] = [
   { key: "academic_alignment", label: "Academic Alignment" },
   { key: "core_skill_alignment", label: "Core Skill Alignment" },
