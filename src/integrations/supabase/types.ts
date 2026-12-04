@@ -17,12 +17,12 @@ export type Database = {
       analyses: {
         Row: {
           created_at: string
-          evidence: Json
+          evidence: NonNullable<Json>
           field: string
           id: string
           job_description: string | null
           overall_score: number
-          result: Json
+          result: NonNullable<Json>
           resume_file_name: string | null
           resume_hash: string
           resume_text: string
@@ -30,14 +30,15 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          evidence?: Json
+          evidence?: NonNullable<Json>
           field: string
           id?: string
           job_description?: string | null
           overall_score?: number
-          result: Json
+          result: NonNullable<Json>
           resume_file_name?: string | null
           resume_hash: string
           resume_text: string
@@ -47,12 +48,12 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          evidence?: Json
+          evidence?: NonNullable<Json>
           field?: string
           id?: string
           job_description?: string | null
           overall_score?: number
-          result?: Json
+          result?: NonNullable<Json>
           resume_file_name?: string | null
           resume_hash?: string
           resume_text?: string
@@ -66,17 +67,18 @@ export type Database = {
         Row: {
           cache_key: string
           created_at: string
-          result: Json
+          result: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           cache_key: string
           created_at?: string
-          result: Json
+          result: NonNullable<Json>
         }
         Update: {
           cache_key?: string
           created_at?: string
-          result?: Json
+          result?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -91,6 +93,7 @@ export type Database = {
           target_role: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           field?: string | null
@@ -121,13 +124,14 @@ export type Database = {
           id: string
           raw_input: string
           recruiter_id: string
-          rubric: Json
+          rubric: NonNullable<Json>
           share_slug: string
           status: string
-          structured_requirements: Json
+          structured_requirements: NonNullable<Json>
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company?: string
           created_at?: string
@@ -135,10 +139,10 @@ export type Database = {
           id?: string
           raw_input?: string
           recruiter_id: string
-          rubric?: Json
+          rubric?: NonNullable<Json>
           share_slug: string
           status?: string
-          structured_requirements?: Json
+          structured_requirements?: NonNullable<Json>
           title: string
           updated_at?: string
         }
@@ -149,10 +153,10 @@ export type Database = {
           id?: string
           raw_input?: string
           recruiter_id?: string
-          rubric?: Json
+          rubric?: NonNullable<Json>
           share_slug?: string
           status?: string
-          structured_requirements?: Json
+          structured_requirements?: NonNullable<Json>
           title?: string
           updated_at?: string
         }
@@ -167,6 +171,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -187,36 +192,37 @@ export type Database = {
       }
       submissions: {
         Row: {
-          analysis_result: Json
+          analysis_result: NonNullable<Json>
           candidate_email: string | null
           candidate_name: string | null
           id: string
           job_id: string
-          links: Json
+          links: NonNullable<Json>
           resume_file_name: string | null
           resume_text: string
           score: number
           submitted_at: string
         }
+        ComputedFields: never
         Insert: {
-          analysis_result: Json
+          analysis_result: NonNullable<Json>
           candidate_email?: string | null
           candidate_name?: string | null
           id?: string
           job_id: string
-          links?: Json
+          links?: NonNullable<Json>
           resume_file_name?: string | null
           resume_text: string
           score?: number
           submitted_at?: string
         }
         Update: {
-          analysis_result?: Json
+          analysis_result?: NonNullable<Json>
           candidate_email?: string | null
           candidate_name?: string | null
           id?: string
           job_id?: string
-          links?: Json
+          links?: NonNullable<Json>
           resume_file_name?: string | null
           resume_text?: string
           score?: number
